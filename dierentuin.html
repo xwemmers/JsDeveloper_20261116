@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+
+    <style>
+        body
+        {
+            font-family: Arial;
+            text-align: center;
+            background-color: antiquewhite;
+        }
+
+        button
+        {
+            background-color: green;
+            color: white;
+        }
+    </style>
+
+    <script>
+
+        // array
+
+        var dieren = ['Lion', 'Wolf', 'Monkey', 'Elephant', 'Sheep', 'Tiger', 'Panda', 'Bear', 'Shark', 'Eagle', 'Hippo', 'Rhino'];
+        var index = 0;
+
+        function volgende()
+        {
+            index++;
+            if (index >= dieren.length) {
+                index = 0;
+            }
+            toonFoto();
+        }
+
+        function vorige()
+        {
+            index--;
+            if (index < 0) {
+                index = dieren.length-1;
+            }
+            toonFoto();
+        }
+
+        function toonFoto()
+        {
+            document.getElementById('plaatje').src = `https://xanderwemmers.nl/${dieren[index]}.jpg`;
+            document.getElementById('diersoort').innerHTML = dieren[index];
+            document.getElementById('aantal').innerHTML = `Foto ${index+1} van ${dieren.length}`;
+        }
+
+        function veranderHoogte()
+        {
+            var hoogte = document.getElementById('hoogte').value;
+            document.getElementById('plaatje').height = hoogte;
+        }
+
+    </script>
+
+</head>
+<body onload="toonFoto()">
+    
+    <h1>Dierentuin</h1>
+
+    <!-- Een alternatief voor oninput is de event onchange -->
+
+    <input id="hoogte" type="range" value="200" min="100" max="650" oninput="veranderHoogte()" />
+
+    <br />
+    <br />
+
+    <img id="plaatje" src="" height="200" /> 
+
+    <h3 id="diersoort"></h3>
+
+    <p id="aantal"></p>
+
+    <button onclick="vorige()">&lt;</button>
+
+    <button onclick="volgende()">&gt;</button>
+
+</body>
+</html>

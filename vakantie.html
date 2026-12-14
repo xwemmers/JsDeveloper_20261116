@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+    <style>
+        body
+        {
+            font-family: Arial;
+            text-align: center;
+            background-color: blanchedalmond;
+        }
+
+        img
+        {
+            height: 100px;
+            cursor: pointer;
+        }
+
+        img.closed 
+        {
+            cursor: not-allowed;
+            opacity: 0.5;
+        }
+    </style>
+
+    <script>
+
+        // Dictionary: key-value paren
+        var aantallen = {
+            'Londen': 0,
+            'Parijs': 0,
+            'Berlijn': 0,
+            'Rome': 0,
+            'Reykjavik': 0,
+            'Praag': 0
+        };
+
+        var totaal = 0;
+
+        var winnaar = '';
+        var maxAantal = 0;
+
+        function stemmen(stad)
+        {
+            if (totaal >= 10)
+                return;
+
+            totaal++;
+            aantallen[stad]++;
+
+            if (aantallen[stad] > maxAantal) {
+                winnaar = stad;
+                maxAantal = aantallen[stad];
+                document.getElementById('winnaar').innerHTML = winnaar;
+            }
+
+            console.log(aantallen);
+            document.getElementById('totaal').innerHTML = totaal;
+            document.getElementById('aantal' + stad).innerHTML = aantallen[stad];
+
+            if (totaal == 10) {
+                var plaatjes = document.getElementsByTagName('img');
+
+                for (var plaatje of plaatjes) {
+                    plaatje.className = 'closed';
+                }
+            }
+        }
+
+        function resetAantallen()
+        {
+            for (var stad in aantallen) {
+                aantallen[stad] = 0;
+                document.getElementById('aantal' + stad).innerHTML = aantallen[stad];
+            }
+
+            totaal = 0;
+            document.getElementById('totaal').innerHTML = totaal;
+
+            winnaar = '';
+            maxAantal = 0;
+            document.getElementById('winnaar').innerHTML = winnaar;
+
+            var plaatjes = document.getElementsByTagName('img');
+
+            for (var plaatje of plaatjes) {
+                plaatje.className = '';
+            }
+
+        }
+
+    </script>
+</head>
+<body>
+    
+    <h1>Waarheen op vakantie?</h1>
+
+    <img src="https://xanderwemmers.nl/londen.jpg" onclick="stemmen('Londen')" />
+    <img src="https://xanderwemmers.nl/parijs.jpg" onclick="stemmen('Parijs')" />
+    <img src="https://xanderwemmers.nl/berlijn.jpg" onclick="stemmen('Berlijn')" />
+    <img src="https://xanderwemmers.nl/rome.jpg" onclick="stemmen('Rome')" />
+    <img src="https://xanderwemmers.nl/reykjavik.jpg" onclick="stemmen('Reykjavik')" />
+    <img src="https://xanderwemmers.nl/praag.jpg" onclick="stemmen('Praag')" />
+
+    <h4>Er is in totaal <span id="totaal">0</span> keer gestemd</h4>
+
+    <p>Er is <span id="aantalLonden">0</span> keer op Londen gestemd</p>
+    <p>Er is <span id="aantalParijs">0</span> keer op Parijs gestemd</p>
+    <p>Er is <span id="aantalBerlijn">0</span> keer op Berlijn gestemd</p>
+    <p>Er is <span id="aantalRome">0</span> keer op Rome gestemd</p>
+    <p>Er is <span id="aantalReykjavik">0</span> keer op Reykjavik gestemd</p>
+    <p>Er is <span id="aantalPraag">0</span> keer op Praag gestemd</p>
+
+    <h4>De winnaar is: <span id="winnaar"></span></h4>
+
+    <button onclick="resetAantallen()">Reset aantallen</button>
+
+</body>
+</html>

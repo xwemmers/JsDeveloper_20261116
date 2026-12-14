@@ -1,0 +1,41 @@
+body
+{
+    background-color: aliceblue;
+}
+
+section
+{
+    background-color: rgb(232, 209, 232);
+    font-family: Georgia;
+    text-align: center;
+    color: darkblue;
+    width: 50%;
+    margin: auto;
+    padding-bottom: 10px;
+    border-radius: 10px;
+}
+
+h3
+{
+    border-top-left-radius: 10px;
+    border-top-right-radius: 10px;
+    margin-top: 20px;
+    background-color: plum;
+    padding: 10px;
+}        
+
+.description
+{
+    font-weight: bold;
+}
+
+.extra
+{
+    font-style: italic;
+    font-size: 80%;
+}
+
+.price
+{
+    margin-bottom: 30px;
+}

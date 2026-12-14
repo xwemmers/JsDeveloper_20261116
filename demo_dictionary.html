@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+
+    <script>
+
+        // data structuren: dictionary
+        // key-value-paren
+
+        var steden = {
+            'Amsterdam': 800000,
+            'Rotterdam': 750000,
+            'Utrecht': 420000,
+            'Den Haag': 550000
+        };
+
+        // console.log(steden['Amsterdam']);
+        // console.log(steden['Rotterdam']);
+        // console.log(steden['Utrecht']);
+
+        for (var stad in steden) {
+            console.log(`In ${stad} wonen ${steden[stad]} mensen`);
+        }
+
+        var prijzen = {
+            'Melk': 1.49,
+            'Brood': 1.09,
+            'Eieren': 2.49
+        };
+
+        // Update een van de prijzen
+        prijzen['Melk'] = 1.59;
+
+        // Voeg een nieuwe prijs toe
+        prijzen['Kaas'] = 4.19;
+
+        var totaal = 0;
+
+        koopArtikel('Melk');
+        koopArtikel('Melk');
+        koopArtikel('Brood');
+        koopArtikel('eieren');
+
+        console.log(totaal.toFixed(2));
+
+        function koopArtikel(product)
+        {
+            if (prijzen[product])
+                totaal += prijzen[product];
+            else
+                console.log('Het product is niet bekend: ' + product);
+        }
+
+
+    </script>
+</head>
+<body>
+    
+</body>
+</html>

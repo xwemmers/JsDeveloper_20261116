@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Voetbal uitslagen</title>
+
+    <style>
+        body
+        {
+            font-family: Arial;
+            text-align: center;
+            height: 500px;
+            width: 50%;
+            margin: auto;
+        }
+
+        h1
+        {
+            color: darkgreen;
+        }
+
+        table
+        {
+            text-align: left;
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        tr:nth-child(even)
+        {
+            background-color: rgb(106, 189, 106);
+        }
+
+        tr:nth-child(odd)
+        {
+            background-color: lightgreen;
+        }
+
+        tr:first-child
+        {
+            background-color: darkgreen;
+            color: white;
+            font-weight: bold;
+        }
+
+        td
+        {
+            padding: 10px;
+        }
+    </style>
+
+</head>
+
+<script src="https://code.jquery.com/jquery-4.1.0.js"></script>
+
+<script>
+    function getData()
+    {
+        $.getJSON('https://xanderwemmers.nl/api/eredivisie',toonTeams);
+    }
+
+    function toonTeams(data)
+        {
+            var table = document.createElement('table');
+
+            var header = document.createElement('tr');
+            addKolom(header, 'Teams');
+            addKolom(header, 'Rank');
+            addKolom(header, 'Doelpunten');
+            addKolom(header, 'Wins');
+            addKolom(header, 'Losts');
+             addKolom(header, 'Gelijkspel');
+
+            table.appendChild(header);
+
+            for (var team of data) {
+                var tr = document.createElement('tr');
+
+                addKolom(tr, team.Name);
+                addKolom(tr, team.Rank);
+                addKolom(tr, team.Goals);
+                addKolom(tr, team.Won);
+                addKolom(tr, team.Lost);
+                addKolom(tr, team.Draw);
+
+                table.appendChild(tr);
+            }
+
+            document.getElementById('output').appendChild(table);
+        }
+
+        function addKolom(tr, text)
+            {
+                var td = document.createElement('td');
+                td.innerHTML = text;
+                tr.appendChild(td);
+            }
+
+</script>
+
+<body onload="getData()">
+
+    <h1>Voetbal uitslagen</h1>
+
+    <div id="output"></div>
+
+</body>
+</html>

@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+
+    <script>
+        function toonNaam()
+        {
+            // Dit is commentaar!
+            // Event = een gebeurtenis die door de gebruiker geactiveerd wordt:
+            // onclick = de gebruiker klikt op de knop
+
+            //alert('Xander');
+
+            var voornaam = document.getElementById('voornaam').value;
+            var achternaam = document.getElementById('achternaam').value;
+
+            document.getElementById('alinea').innerHTML = 'Mijn naam is ' + voornaam + ' ' + achternaam;
+
+            console.log('Hello');
+        }
+
+    </script>
+
+</head>
+<body>
+    
+    <h1>Student</h1>
+
+    <input id="voornaam" />
+    <input id="achternaam" />
+
+    <button onclick="toonNaam()">Je naam</button>
+
+    <p id="alinea">
+        Mijn naam is 
+    </p>
+
+</body>
+</html>

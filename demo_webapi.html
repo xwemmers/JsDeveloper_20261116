@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+
+    <script src="https://code.jquery.com/jquery-4.1.0.js"></script>
+
+    <script>
+        // gebruik de jQuery library voor het aanroepen van de Web API
+
+        $.getJSON('https://xanderwemmers.nl/api/weather?query=utrecht', toonWeer);
+
+        function toonWeer(data)
+        {
+            console.log(data.current.temp_c);
+            console.log(data.current.chance_of_rain);
+            console.log(data.current.chance_of_snow);
+        }
+
+    </script>
+</head>
+<body>
+    
+</body>
+</html>

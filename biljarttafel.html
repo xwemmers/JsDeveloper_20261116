@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+
+    <style>
+        body
+        {
+            text-align: center;
+            font-family: Arial;
+        }
+
+        canvas
+        {
+            /* Er zijn maximaal 255 * 255 * 255 = 16.7 miljoen kleuren mogelijk */
+            background-color: green;
+        }
+    </style>
+
+    <script>
+
+        // Object georienteerd programmeren
+
+        var bal1 = {
+            X: 26,
+            Y: 50,
+            kleur: 'white',
+            speedX: 2,
+            speedY: 1.5
+        };
+
+        var bal2 = {
+            X: 100,
+            Y: 100,
+            kleur: 'yellow',
+            speedX: -1,
+            speedY: -1.5
+        };
+
+        var bal3 = {
+            X: 220,
+            Y: 25,
+            kleur: 'red',
+            speedX: 0.8,
+            speedY: -0.7
+        };
+
+        var lijst = [bal1, bal2, bal3];
+
+        // de radius van elke bal is nu op 1 centrale plek gedefinieerd en dus makkelijk aan te passen
+        // in de rest van de code komt deze waarde nog 5 keer voor
+        var radius = 10;
+
+        // boolean: true of false
+        var gamePaused = false;
+
+        function drawCanvas()
+        {
+            if (gamePaused)
+                return;
+
+            var canvas = document.getElementById('mijnCanvas');
+            var ctx = canvas.getContext('2d');
+
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+            for (var b of lijst) {
+                ctx.beginPath();
+                ctx.fillStyle = b.kleur;
+                // let op: er is geen circle function! Om een cirkel te tekenen is er de arc-function
+                ctx.arc(b.X, b.Y, radius, 0, 2 * Math.PI);
+                ctx.fill();
+                // ctx.stroke();
+
+                // de ballen bewegen
+                b.X += b.speedX;
+                b.Y += b.speedY;
+
+                // ballen vertragen ook
+                b.speedX *= 0.999;
+                b.speedY *= 0.999;
+
+                // als je twee condities hebt, gebruik dan het of-symbool ||
+                if (b.X < radius || b.X > canvas.width - radius)
+                    b.speedX *= -1;
+                    
+                if (b.Y < radius || b.Y > canvas.height - radius)
+                    b.speedY *= -1;
+
+
+                // dit is oude code:
+
+                // if (b.X > canvas.width - radius)
+                //     b.speedX *= -1;
+
+                // if (b.Y > canvas.height - radius)
+                //     b.speedY *= -1;
+
+            }
+
+            // Controleer na het bewegen elk paar ballen op een botsing.
+            for (var i = 0; i < lijst.length; i++) {
+                for (var j = i + 1; j < lijst.length; j++) {
+                    var balA = lijst[i];
+                    var balB = lijst[j];
+                    var verschilX = balB.X - balA.X;
+                    var verschilY = balB.Y - balA.Y;
+                    var afstand = Math.sqrt(verschilX * verschilX + verschilY * verschilY);
+                    var minimaleAfstand = radius * 2;
+
+                    if (afstand < minimaleAfstand) {
+                        // Bij exact overlappende middelpunten kiezen we een vaste richting.
+                        var normaalX = afstand === 0 ? 1 : verschilX / afstand;
+                        var normaalY = afstand === 0 ? 0 : verschilY / afstand;
+                        var overlap = minimaleAfstand - afstand;
+
+                        // Verdeel de overlap zodat de ballen niet aan elkaar blijven plakken.
+                        balA.X -= normaalX * overlap / 2;
+                        balA.Y -= normaalY * overlap / 2;
+                        balB.X += normaalX * overlap / 2;
+                        balB.Y += normaalY * overlap / 2;
+
+                        var relatieveSnelheid =
+                            (balB.speedX - balA.speedX) * normaalX +
+                            (balB.speedY - balA.speedY) * normaalY;
+
+                        // Alleen van snelheid wisselen als de ballen naar elkaar toe bewegen.
+                        if (relatieveSnelheid < 0) {
+                            balA.speedX += relatieveSnelheid * normaalX;
+                            balA.speedY += relatieveSnelheid * normaalY;
+                            balB.speedX -= relatieveSnelheid * normaalX;
+                            balB.speedY -= relatieveSnelheid * normaalY;
+                        }
+                    }
+                }
+            }
+        }
+
+        function balVerwijderen()
+        {
+            lijst.pop();
+
+            if (lijst.length == 0)
+                document.getElementById('verwijderKnop').disabled = true;
+        }
+
+        // canvas verschillende groottes 
+        // bal verwijderen
+        // nieuwe ballen toevoegen
+        // vertraging in de beweging
+        // afstoten
+        // game save/load: localStorage
+        // game pause
+
+        function balToevoegen()
+        {
+            // de snelheid mag tussen -2 en +2 liggen
+            
+            var kleuren = ['red', 'blue', 'pink', 'lightblue', 'orange'];
+            var index = Math.floor(Math.random() * kleuren.length);
+
+            var nieuweBal = {
+                X: Math.random() * 480 + radius,
+                Y: Math.random() * 230 + radius,
+                kleur: kleuren[index],
+                speedX: Math.random() * 4 - 2,
+                speedY: Math.random() * 4 - 2
+            };   
+            
+            // alternatief: een kleur in hexadecimale notatie zodat gekozen wordt uit 16 miljoen kleuren
+            // gevonden via Stack Overflow
+            nieuweBal.kleur = "#" + ((1 << 24) * Math.random() | 0).toString(16).padStart(6, "0");
+            console.log(nieuweBal.kleur);
+
+            lijst.push(nieuweBal);
+
+            document.getElementById('verwijderKnop').disabled = false;
+        }
+
+        function afstoten()
+        {
+            for (var b of lijst) {
+                b.speedX = Math.random() * 4 - 2;
+                b.speedY = Math.random() * 4 - 2;
+            }
+        }
+
+        function saveGame()
+        {
+            localStorage.gameData = JSON.stringify(lijst);
+        }
+
+        function loadGame()
+        {
+            lijst = JSON.parse(localStorage.gameData);
+        }
+
+        function startStop()
+        {
+            // de variabele moet een toggle zijn true-false-true-false etc...
+            gamePaused = !gamePaused;
+
+            var knoppen = document.getElementsByTagName('button');
+
+            for (var knop of knoppen) {
+                knop.disabled = gamePaused;
+            }
+
+            document.getElementById('startStopKnop').disabled = false;
+        }
+
+    </script>
+</head>
+<body onload="setInterval(drawCanvas, 10)">
+    
+    <h1>Biljarttafel</h1>
+
+    <canvas width="500" height="250" id="mijnCanvas"></canvas>
+
+    <br />
+    <br />
+
+    <button id="verwijderKnop" onclick="balVerwijderen()">Verwijder</button>
+
+    <button onclick="balToevoegen()">Toevoegen</button>
+    
+    <button onclick="afstoten()">Afstoten</button>
+    
+    <button onclick="saveGame()">Save game</button>
+    <button onclick="loadGame()">Load game</button>
+
+    <button id="startStopKnop" onclick="startStop()">Start / Stop</button>
+
+</body>
+</html>

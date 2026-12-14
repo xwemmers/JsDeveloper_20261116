@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+
+    <script>
+
+        var waarde = 0;
+
+        function progressie()
+        {
+            waarde++;
+
+            if (waarde > 300)
+                waarde = 0;
+
+            document.getElementById('greenBar').setAttribute('width', waarde);
+        }
+
+        setInterval(progressie, 50);
+
+        // FPS = frames per seconds
+        // FPS 60 Hz
+
+    </script>
+    
+</head>
+<body>
+
+    <!-- Meer info over SVG: https://www.w3schools.com/graphics/svg_intro.asp -->
+
+    <h3>De vlag van Nederland</h3>
+
+    <svg>
+        <rect x="0" y="0" width="300" height="50" fill="red"></rect>
+        <rect x="0" y="100" width="300" height="50" fill="blue"></rect>
+        <text x="115" y="80">Nederland</text>
+    </svg>
+
+    <h3>Vlag van Japan</h3>
+
+    <p>De default grootte van een svg is b x h = 300 x 150</p>
+
+    <svg>
+        <rect x="0" y="0" width="300" height="150" stroke="black" fill="white"></rect>
+        <circle fill="red" r="50" cx="150" cy="75"></circle>
+    </svg>
+
+    <h3>Verkeerslicht</h3>
+
+    <img src="verkeerslicht.svg" />
+
+    <h3>Progressbar</h3>
+
+    <svg height="25">
+        <rect fill="lightgrey" width="300" height="25" x="0" y="0"></rect>
+        <rect id="greenBar" fill="green" width="0" height="25" x="0" y="0"></rect>
+    </svg>
+
+    <br />
+    <br />
+
+    <button onclick="progressie()">Boek progressie</button>
+    
+</body>
+</html>

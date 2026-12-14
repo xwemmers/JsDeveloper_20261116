@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+     integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY="
+     crossorigin=""/>
+
+      <!-- Make sure you put this AFTER Leaflet's CSS -->
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
+        integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo="
+        crossorigin=""></script>
+
+    <script src="https://code.jquery.com/jquery-4.1.0.js"></script>
+
+    <style>
+        body
+        {
+            font-family: Arial;
+            text-align: center;
+        }
+
+        #kaart
+        {
+            height: 700px;
+            width: 80%;
+            margin: auto;
+        }
+    </style>
+
+    <script>
+        var map;
+
+        function initMap()
+        {
+            map = L.map('kaart').setView([52, 5], 7);
+
+            L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+                attribution: '&copy; XW 2026'
+            }).addTo(map);
+        }
+
+        function flyHome()
+        {
+            // gebruik een callback function
+            navigator.geolocation.getCurrentPosition(toonPositie);
+        }
+
+        function toonPositie(data)
+        {
+            console.log(data);
+
+            // sla de positie op in een variabele home, zodat je deze makkelijk meerdere keren kunt gebruiken
+            var home = [data.coords.latitude, data.coords.longitude];
+
+            L.marker(home).addTo(map);
+            L.circle(home, { radius: data.coords.accuracy }).addTo(map);
+            map.flyTo(home, 15);
+        }
+
+        function getLocaties()
+        {
+            $.getJSON('https://xanderwemmers.nl/api/locations', toonLocaties);
+        }
+
+        function toonLocaties(data)
+        {
+            console.log(data);
+
+            for (var loc of data) {
+                var kleur = 'blue';
+
+                if (loc.Category == 'Mountain')
+                    kleur = 'brown';
+
+                if (loc.Category == 'Island')
+                    kleur = 'yellow';
+
+                if (loc.Category == 'Volcano')
+                    kleur = 'red';
+
+                if (loc.Category == 'Castle')
+                    kleur = 'gray';
+
+                if (loc.Category == 'Waterfall')
+                    kleur = 'pink';
+
+                L.circle([loc.Latitude, loc.Longitude], { radius: 5000, color: kleur }).addTo(map).bindPopup(`<h3>${loc.Name}</h3><p>${loc.Country}</p><p>${loc.Category}</p>`);
+            }
+
+            map.flyTo([53,7], 4);
+        }
+
+    </script>
+
+</head>
+<body onload="initMap()">
+
+    <h1>Landkaart</h1>
+
+    <div id="kaart"></div>
+
+    <button onclick="flyHome()">Mijn locatie</button>
+
+    <button onclick="getLocaties()">Online locaties</button>
+
+</body>
+</html>

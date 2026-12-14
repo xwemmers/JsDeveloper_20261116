@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+
+    <style>
+        body
+        {
+            font-family: Arial;
+            text-align: center;
+        }
+
+        label
+        {
+            display: block;
+            margin: 10px;
+        }
+
+        #kaart
+        {
+            height: 500px;
+            width: 50%;
+            margin: auto;
+        }
+    </style>
+
+    <script src="https://code.jquery.com/jquery-4.1.0.js"></script>
+
+    
+     <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+     integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY="
+     crossorigin=""/>
+
+      <!-- Make sure you put this AFTER Leaflet's CSS -->
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
+        integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo="
+        crossorigin=""></script>
+
+    <script>
+
+        // Voor meer info over Leaflet:
+        // https://leafletjs.com/examples/quick-start/
+
+        // Globale variabele: de variabele map is nu in alle functies hieronder beschikbaar
+        var map;
+
+        function initMap()
+        {
+            map = L.map('kaart').setView([52, 5], 7);
+
+            L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+                attribution: '&copy; XW 2026'
+            }).addTo(map);
+
+            map.on('click', mapClick);
+        }
+
+        function mapClick(ev)
+        {
+            console.log(ev.latlng);
+
+            document.getElementById('locatie').value = `${ev.latlng.lat},${ev.latlng.lng}`;
+        }
+
+        function weerOphalen()
+        {
+            var locatie = document.getElementById('locatie').value;
+            $.getJSON('https://xanderwemmers.nl/api/weather?query=' + locatie, toonWeer);
+        }
+
+        function toonWeer(data)
+        {
+            document.getElementById('temperatuur').innerHTML = data.current.temp_c;
+            document.getElementById('kans_op_regen').innerHTML = data.current.chance_of_rain + '%';
+            document.getElementById('plaatje').src = data.current.condition.icon;
+
+            L.marker([data.location.lat, data.location.lon]).addTo(map)
+                .bindPopup(data.location.name + '<br />' + data.location.region + '<br />' + data.location.country).openPopup();
+
+            map.flyTo([data.location.lat, data.location.lon]);
+        }
+
+    </script>
+</head>
+<body onload="initMap()">
+    <h1>Weerstation</h1>
+
+    <input id="locatie" />
+    <button onclick="weerOphalen()">Toon weer</button>
+
+    <br />
+    <br />
+
+    <img id="plaatje" />
+
+    <label>Temperatuur (C)</label>
+    <p id="temperatuur"></p>
+
+    <label>Kans op regen</label>
+    <p id="kans_op_regen"></p>
+
+    <div id="kaart"></div>
+
+</body>
+</html>

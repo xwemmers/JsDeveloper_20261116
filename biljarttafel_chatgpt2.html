@@ -1,0 +1,400 @@
+<!DOCTYPE html>
+<html lang="nl">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Biljart tafel</title>
+    <style>
+      body {
+        font-family: Arial, Helvetica, sans-serif;
+        margin: 0;
+        padding: 1rem;
+        text-align: center;
+        background: #103510;
+        color: #f7f5f0;
+      }
+
+      canvas {
+        background: #1f7032;
+        border-radius: 12px;
+        border: 10px solid #4a2206;
+        display: block;
+        margin: 1rem auto;
+      }
+
+      .scoreboard {
+        display: flex;
+        justify-content: center;
+        gap: 2rem;
+        flex-wrap: wrap;
+      }
+
+      .scoreboard div {
+        background: rgba(0, 0, 0, 0.35);
+        padding: 0.6rem 1.2rem;
+        border-radius: 6px;
+        min-width: 150px;
+      }
+    </style>
+  </head>
+  <body>
+    <h1>Biljart tafel</h1>
+    <div class="scoreboard">
+      <div id="player1Score">Speler 1: 0</div>
+      <div id="player2Score">Speler 2: 0</div>
+      <div id="turnIndicator">Beurt: Speler 1</div>
+    </div>
+    <canvas id="mijnCanvas" width="900" height="450"></canvas>
+    <p>
+      Sleep met de muis vanuit de witte bal om de keu te richten en laat los om
+      af te schieten. Bij een misser wisselt de beurt naar de andere speler.
+    </p>
+
+    <script>
+      const tableWidth = 900;
+      const tableHeight = 450;
+      const radiusBall = 10;
+      const pocketRadius = 22;
+      const friction = 0.99;
+      const stopThreshold = 0.08;
+      const cuePower = 0.03;
+
+      const cornerInset = 8;
+      const midInset = 4;
+      const pockets = [
+        { x: cornerInset, y: cornerInset },
+        { x: tableWidth / 2, y: midInset },
+        { x: tableWidth - cornerInset, y: cornerInset },
+        { x: cornerInset, y: tableHeight - cornerInset },
+        { x: tableWidth / 2, y: tableHeight - midInset },
+        { x: tableWidth - cornerInset, y: tableHeight - cornerInset },
+      ];
+
+      let balls = [];
+      let cueBall;
+      let shotInProgress = false;
+      let ballsPocketedThisTurn = 0;
+      let cueBallScratched = false;
+      let currentPlayer = 1;
+      const scores = { 1: 0, 2: 0 };
+
+      let isAiming = false;
+      let aimPointer = null;
+
+      const canvas = document.getElementById("mijnCanvas");
+      const ctx = canvas.getContext("2d");
+
+      function createBalls() {
+        const created = [];
+        const cueStart = { x: tableWidth * 0.25, y: tableHeight / 2 };
+        created.push({
+          kleur: "#ffffff",
+          x: cueStart.x,
+          y: cueStart.y,
+          speedX: 0,
+          speedY: 0,
+          isCue: true,
+          pocketed: false,
+        });
+
+        const colors = [
+          "#f5d742",
+          "#6a1b9a",
+          "#b71c1c",
+          "#0d47a1",
+          "#ff8f00",
+          "#00695c",
+          "#880e4f",
+          "#607d8b",
+          "#e53935",
+          "#1b5e20",
+          "#3949ab",
+          "#ff9800",
+          "#4e342e",
+          "#26a69a",
+          "#c62828",
+        ];
+
+        const rackStartX = tableWidth * 0.65;
+        const rackStartY = tableHeight / 2;
+        const columnSpacing = radiusBall * 2.2;
+        const rowSpacing = radiusBall * 2.05;
+        let colorIndex = 0;
+
+        for (let row = 0; row < 5; row++) {
+          for (let col = 0; col <= row; col++) {
+            created.push({
+              kleur: colors[colorIndex % colors.length],
+              x: rackStartX + row * columnSpacing,
+              y: rackStartY - row * rowSpacing + col * rowSpacing * 2,
+              speedX: 0,
+              speedY: 0,
+              isCue: false,
+              pocketed: false,
+            });
+            colorIndex++;
+          }
+        }
+
+        return created;
+      }
+
+      function init() {
+        canvas.width = tableWidth;
+        canvas.height = tableHeight;
+        balls = createBalls();
+        cueBall = balls[0];
+
+        canvas.addEventListener("mousedown", startAim);
+        canvas.addEventListener("mousemove", moveAim);
+        canvas.addEventListener("mouseup", endAim);
+        window.addEventListener("mousemove", moveAim);
+        window.addEventListener("mouseup", endAim);
+
+        requestAnimationFrame(drawCanvas);
+        updateScoreboard();
+      }
+
+      function startAim(event) {
+        if (shotInProgress || !cueBall || isAnyBallMoving()) return;
+        const pos = getMousePos(event);
+        const dist = Math.hypot(pos.x - cueBall.x, pos.y - cueBall.y);
+        if (dist > radiusBall + 6) return;
+        isAiming = true;
+        aimPointer = pos;
+      }
+
+      function moveAim(event) {
+        if (!isAiming) return;
+        aimPointer = getMousePos(event);
+      }
+
+      function endAim(event) {
+        if (!isAiming) return;
+        const releasePos = getMousePos(event);
+        const dx = cueBall.x - releasePos.x;
+        const dy = cueBall.y - releasePos.y;
+        const strength = Math.min(150, Math.hypot(dx, dy));
+        const factor = strength * cuePower;
+        cueBall.speedX = (dx / (strength || 1)) * factor;
+        cueBall.speedY = (dy / (strength || 1)) * factor;
+
+        isAiming = false;
+        aimPointer = null;
+        shotInProgress = true;
+        ballsPocketedThisTurn = 0;
+        cueBallScratched = false;
+      }
+
+     function getMousePos(event) {
+        const rect = canvas.getBoundingClientRect();
+        return {
+          x: event.clientX - rect.left,
+          y: event.clientY - rect.top,
+        };
+      }
+
+      function drawCanvas() {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+        ctx.fillStyle = "#1f7032";
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+        ctx.fillStyle = "#000000";
+        for (const pocket of pockets) {
+          ctx.beginPath();
+          ctx.arc(pocket.x, pocket.y, pocketRadius, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        updatePhysics();
+
+        for (const ball of balls) {
+          if (ball.pocketed) continue;
+          ctx.beginPath();
+          ctx.arc(ball.x, ball.y, radiusBall, 0, Math.PI * 2);
+          ctx.fillStyle = ball.kleur;
+          ctx.fill();
+          ctx.lineWidth = 1;
+          ctx.strokeStyle = "#111";
+          ctx.stroke();
+        }
+
+        if (isAiming && cueBall && aimPointer) {
+          ctx.beginPath();
+          ctx.moveTo(cueBall.x, cueBall.y);
+          const dx = cueBall.x - aimPointer.x;
+          const dy = cueBall.y - aimPointer.y;
+          ctx.lineTo(cueBall.x + dx, cueBall.y + dy);
+          ctx.strokeStyle = "#f5f5f5";
+          ctx.lineWidth = 2;
+          ctx.stroke();
+        }
+
+        requestAnimationFrame(drawCanvas);
+      }
+
+      function updatePhysics() {
+        const activeBalls = balls.filter((ball) => !ball.pocketed);
+
+        for (const ball of activeBalls) {
+          ball.x += ball.speedX;
+          ball.y += ball.speedY;
+
+          ball.speedX *= friction;
+          ball.speedY *= friction;
+
+          if (Math.abs(ball.speedX) + Math.abs(ball.speedY) < stopThreshold) {
+            ball.speedX = 0;
+            ball.speedY = 0;
+          }
+
+          handleRailBounce(ball);
+          checkPocket(ball);
+        }
+
+        for (let i = 0; i < activeBalls.length; i++) {
+          for (let j = i + 1; j < activeBalls.length; j++) {
+            handleBallCollision(activeBalls[i], activeBalls[j]);
+          }
+        }
+
+        if (shotInProgress && !isAnyBallMoving()) resolveTurn();
+      }
+
+      function handleRailBounce(ball) {
+        if (
+          ball.x < radiusBall &&
+          !isNearPocket(ball.x, ball.y, { x: 0, y: ball.y })
+        ) {
+          ball.x = radiusBall;
+          ball.speedX *= -1;
+        }
+        if (
+          ball.x > tableWidth - radiusBall &&
+          !isNearPocket(ball.x, ball.y, { x: tableWidth, y: ball.y })
+        ) {
+          ball.x = tableWidth - radiusBall;
+          ball.speedX *= -1;
+        }
+        if (
+          ball.y < radiusBall &&
+          !isNearPocket(ball.x, ball.y, { x: ball.x, y: 0 })
+        ) {
+          ball.y = radiusBall;
+          ball.speedY *= -1;
+        }
+        if (
+          ball.y > tableHeight - radiusBall &&
+          !isNearPocket(ball.x, ball.y, { x: ball.x, y: tableHeight })
+        ) {
+          ball.y = tableHeight - radiusBall;
+          ball.speedY *= -1;
+        }
+      }
+
+      function isNearPocket(x, y, wallPoint) {
+        return pockets.some(
+          (pocket) => Math.hypot(pocket.x - wallPoint.x, pocket.y - wallPoint.y) < pocketRadius
+        );
+      }
+
+      function checkPocket(ball) {
+        for (const pocket of pockets) {
+          if (Math.hypot(ball.x - pocket.x, ball.y - pocket.y) < pocketRadius - 2) {
+            if (ball.isCue) {
+              ball.pocketed = true;
+              ball.speedX = 0;
+              ball.speedY = 0;
+              cueBallScratched = true;
+            } else if (!ball.pocketed) {
+              ball.pocketed = true;
+              ballsPocketedThisTurn++;
+            }
+            break;
+          }
+        }
+      }
+
+      function resolveTurn() {
+        shotInProgress = false;
+
+        if (ballsPocketedThisTurn > 0) {
+          scores[currentPlayer] += ballsPocketedThisTurn;
+        } else {
+          switchPlayer();
+        }
+
+        if (cueBallScratched) {
+          switchPlayer();
+          placeCueBall();
+        }
+
+        ballsPocketedThisTurn = 0;
+        cueBallScratched = false;
+        updateScoreboard();
+      }
+
+      function placeCueBall() {
+        cueBall.pocketed = false;
+        cueBall.x = tableWidth * 0.25;
+        cueBall.y = tableHeight / 2;
+        cueBall.speedX = 0;
+        cueBall.speedY = 0;
+      }
+
+      function switchPlayer() {
+        currentPlayer = currentPlayer === 1 ? 2 : 1;
+      }
+
+      function updateScoreboard() {
+        document.getElementById("player1Score").innerText =
+          "Speler 1: " + scores[1];
+        document.getElementById("player2Score").innerText =
+          "Speler 2: " + scores[2];
+        document.getElementById("turnIndicator").innerText =
+          "Beurt: Speler " + currentPlayer;
+      }
+
+      function isAnyBallMoving() {
+        return balls.some(
+          (ball) =>
+            !ball.pocketed &&
+            (Math.abs(ball.speedX) > stopThreshold ||
+              Math.abs(ball.speedY) > stopThreshold)
+        );
+      }
+
+      function handleBallCollision(ballA, ballB) {
+        const dx = ballB.x - ballA.x;
+        const dy = ballB.y - ballA.y;
+        const distance = Math.hypot(dx, dy);
+        const minDistance = radiusBall * 2;
+
+        if (!distance || distance >= minDistance) return;
+
+        const nx = dx / distance;
+        const ny = dy / distance;
+
+        const overlap = (minDistance - distance) / 2;
+        ballA.x -= nx * overlap;
+        ballA.y -= ny * overlap;
+        ballB.x += nx * overlap;
+        ballB.y += ny * overlap;
+
+        const relVelX = ballB.speedX - ballA.speedX;
+        const relVelY = ballB.speedY - ballA.speedY;
+        const speedAlongNormal = relVelX * nx + relVelY * ny;
+
+        if (speedAlongNormal > 0) return;
+
+        ballA.speedX += speedAlongNormal * nx;
+        ballA.speedY += speedAlongNormal * ny;
+        ballB.speedX -= speedAlongNormal * nx;
+        ballB.speedY -= speedAlongNormal * ny;
+      }
+
+      init();
+    </script>
+  </body>
+</html>

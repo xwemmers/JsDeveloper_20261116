@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+
+    <style>
+        canvas
+        {
+            background-color: antiquewhite;
+        }
+    </style>
+
+    <script>
+        var x = 20;
+
+        function drawCanvas()
+        {
+            var canvas = document.getElementById('mijnCanvas');
+            var ctx = canvas.getContext('2d');
+
+            // Veeg het volledige speelveld leeg
+            ctx.clearRect(0,0,300,150);
+
+            ctx.strokeStyle = 'red';
+            ctx.fillStyle = 'pink';
+            ctx.moveTo(0, 0);
+            ctx.lineTo(100, 100);
+            ctx.rect(200, 100, 10, 10);
+            ctx.fill();
+            ctx.stroke();
+
+            // een cirkel wordt niet gemeten in 360 graden, maar in radialen van 0 tot 2 PI
+            
+            ctx.beginPath();
+            ctx.moveTo(x,125);
+            ctx.strokeStyle = 'green';
+            ctx.fillStyle = 'yellow';
+            ctx.arc(x, 125, 20, 0.1 * Math.PI, 1.9 * Math.PI);
+            ctx.lineTo(x,125);
+
+            x++;
+
+            if (x > 300)
+                x=0;
+
+            ctx.fill();
+            ctx.stroke();
+        }
+
+    </script>
+</head>
+<body onload="setInterval(drawCanvas, 10)">
+    <h1>Demo Canvas</h1>
+
+    <canvas id="mijnCanvas"></canvas>
+
+</body>
+</html>

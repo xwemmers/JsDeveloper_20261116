@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+
+    <link rel="stylesheet" href="https://code.jquery.com/ui/1.14.2/themes/blitzer/jquery-ui.css">
+
+    <style>
+        body
+        {
+            font-family: helvetica;
+        }
+
+        label
+        {
+            display: block;
+            margin-top: 20px;
+            margin-bottom: 5px;
+            font-weight: bold;
+        }
+
+        input:invalid
+        {
+            background-color: pink;
+            border-color: red;
+        }
+
+        .light
+        {
+            background-color: lightblue;
+        }
+
+        .dark
+        {
+            background-color: black;
+            color: white;
+            font-family: 'Times New Roman', Times, serif;
+        }
+
+        .green
+        {
+            background-color: green;
+            color: white;
+        }
+
+    </style>
+
+    <script src="https://code.jquery.com/jquery-3.7.1.js"></script>
+    <script src="https://code.jquery.com/ui/1.14.2/jquery-ui.js"></script>
+
+    <script>
+        function saveData()
+        {
+            // De functie querySelectorAll gebruikt een CSS selector om te zoeken naar invalid input velden
+
+            var velden = document.querySelectorAll('input:invalid');
+
+            if (velden.length > 0) {
+                //alert('Het formulier is niet valid!');
+                $('#waarschuwing').dialog('open');
+                return;
+            }
+
+            // Object met properties
+            var persoon = {
+                voornaam: document.getElementById('voornaam').value,
+                achternaam: document.getElementById('achternaam').value,
+                geboortedatum: document.getElementById('geboortedatum').value,
+                haarkleur: document.getElementById('haarkleur').value,
+                vakantieland: document.getElementById('vakantieland').value,
+                postcode: document.getElementById('postcode').value,
+                kenteken: document.getElementById('kenteken').value,
+            };
+
+            persoon.gender = document.querySelector('input[type=radio][name=gender]:checked').value;
+
+            // In welk data formaat willen we de data opslaan? JSON, XML, CSV
+            // JSON = JavaScript Object Notation
+            localStorage.mijnData = JSON.stringify(persoon);
+        }
+
+        function loadData()
+        {
+            var persoon = JSON.parse(localStorage.mijnData);
+
+            document.getElementById('voornaam').value = persoon.voornaam;
+            document.getElementById('achternaam').value = persoon.achternaam;
+            document.getElementById('geboortedatum').value = persoon.geboortedatum;
+            document.getElementById('haarkleur').value = persoon.haarkleur;
+            document.getElementById('vakantieland').value = persoon.vakantieland;
+            document.getElementById('postcode').value = persoon.postcode;
+            document.getElementById('kenteken').value = persoon.kenteken;
+
+            document.getElementById('gender' + persoon.gender).checked = true;
+        }
+
+        function setTheme(kleur)
+        {
+            // kleur = 'light' of 'dark' of 'green'
+            document.body.className = kleur;
+            localStorage.userTheme = kleur;
+        }
+
+        function initPage()
+        {
+            $('input[name=gender]').checkboxradio();
+
+            $('#waarschuwing').dialog({ 
+                autoOpen: false, 
+                modal: true 
+            });
+
+            $('#geboortedatum').datepicker({ 
+                firstDay: 1, 
+                dateFormat: 'dd-mm-yy', 
+                maxDate: '+3m', 
+                changeMonth: true, 
+                changeYear: true,
+                yearRange: '1900:+1'
+            });
+
+            setTheme(localStorage.userTheme);
+            document.getElementById('radio' + localStorage.userTheme).checked = true;
+        }
+
+    </script>
+</head>
+<body onload="initPage()">
+
+    <h1>Mijn gegevens</h1>
+
+    <label>Voornaam</label>
+    <input id="voornaam" required minlength="2" maxlength="10" pattern="[A-Z][a-z]*" />
+
+    <label>Achternaam</label>
+    <input id="achternaam" required />
+
+    <label>Postcode</label>
+    <input id="postcode" pattern="[1-9][0-9]{3} ?[A-Z]{2}|[0-9]{4}|[0-9]{5}" />
+
+    <!-- Regular Expression: controleer het patroon -->
+
+    <label>Geboortedatum</label>
+    <input id="geboortedatum" />
+
+    <label>Kenteken</label>
+    <input id="kenteken" pattern="([A-Z]{2}-[0-9]{2}-[0-9]{2}|[0-9]{2}-[0-9]{2}-[A-Z]{2}|[0-9]{2}-[A-Z]{2}-[0-9]{2}|[A-Z]{2}-[0-9]{2}-[A-Z]{2}|[A-Z]{2}-[A-Z]{2}-[0-9]{2}|[0-9]{2}-[A-Z]{2}-[A-Z]{2}|[0-9]{2}-[A-Z]{3}-[0-9]|[0-9]-[A-Z]{3}-[0-9]{2}|[A-Z]{2}-[0-9]{3}-[A-Z]|[A-Z]-[0-9]{3}-[A-Z]{2}|[A-Z]{3}-[0-9]{2}-[A-Z]|[A-Z]-[0-9]{2}-[A-Z]{3})" />
+    
+    <label>Haarkleur</label>
+    <input id="haarkleur" type="color" />
+    
+    <label>Favoriete vakantieland</label>
+    <select id="vakantieland" size="1">
+        <option>Rhodos</option>
+        <option>Zwitserland</option>
+        <option>Japan</option>
+        <option>Azoren</option>
+        <option>Oostenrijk</option>
+    </select>
+
+    <label>Theme</label>
+    <input id="radiolight" type="radio" name="theme" onclick="setTheme('light')" />Light
+    <input id="radiodark" type="radio" name="theme" onclick="setTheme('dark')" />Dark
+    <input id="radiogreen" type="radio" name="theme" onclick="setTheme('green')" />Green
+
+    <label>Geslacht</label>
+    
+    <label for="genderMan">Man</label>
+    <input id="genderMan" type="radio" name="gender" value="Man" />
+
+    <label for="genderVrouw">Vrouw</label>
+    <input id="genderVrouw" type="radio" name="gender" value="Vrouw"/>
+
+    <label for="genderAnders">Anders</label>
+    <input id="genderAnders" type="radio" name="gender" value="Anders"/>
+
+
+    <br />
+    <br />
+
+    <button class="ui-button ui-widget ui-corner-all" onclick="saveData()">Opslaan</button>
+
+    <button class="ui-button ui-widget ui-corner-all" onclick="loadData()">Laden</button>
+
+    <div id="waarschuwing" title="Validatie">
+        <p>
+            Pas op! Het formulier is niet valid!
+        </p>
+    </div>
+    
+</body>
+</html>

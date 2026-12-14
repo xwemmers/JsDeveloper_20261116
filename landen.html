@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+
+    <style>
+        body
+        {
+            font-family: Arial;
+            text-align: center;
+        }
+
+        table
+        {
+            text-align: left;
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        tr:nth-child(even)
+        {
+            background-color: antiquewhite;
+        }
+
+        tr:nth-child(odd)
+        {
+            background-color: bisque;
+        }
+
+        tr:first-child
+        {
+            background-color: crimson;
+            color: white;
+            font-weight: bold;
+        }
+
+        td
+        {
+            padding: 10px;
+        }
+    </style>
+
+    <script src="https://code.jquery.com/jquery-4.1.0.js"></script>
+
+    <script>
+
+        // Globale variabele
+        var alleLanden = null;
+
+        // boolean: true of false
+        var sortAsc = true;
+
+        function getLanden()
+        {
+            $.getJSON('https://xanderwemmers.nl/data/countries.json', toonLanden);
+        }
+
+        function toonLanden(data)
+        {
+            // Kopieer de data (lokale variabele) naar de globale variabele alleLanden
+            if (alleLanden == null)
+                alleLanden = data;
+
+            document.getElementById('aantal').innerHTML = `Er zijn ${data.length} landen`;
+
+            // Maak de output-div eerst leeg voor we een tabel gaan aanmaken en toevoegen
+            document.getElementById('output').innerHTML = '';
+
+            var table = document.createElement('table');
+
+            var header = document.createElement('tr');
+            addKolom(header, 'Name');
+            addKolom(header, 'Region');
+            addKolom(header, 'Subregion');
+            addKolom(header, 'Population');
+            addKolom(header, 'Oppervlakte');
+            addKolom(header, 'Dichtheid');
+            addKolom(header, 'Capital');
+            addKolom(header, 'Flag');
+            addKolom(header, 'Coat of Arms');
+
+            table.appendChild(header);
+
+            for (var land of data) {
+                var tr = document.createElement('tr');
+
+                addKolom(tr, land.name.common);
+                addKolom(tr, land.region);
+                addKolom(tr, land.subregion);
+                addKolom(tr, land.population.toLocaleString());
+                addKolom(tr, land.area.toLocaleString() + ' km2');
+
+                // sla de bevolkingsdichtheid op in het geheugen in de property density
+                land.density = land.population / land.area;
+
+                addKolom(tr, Math.round(land.density) + ' inw / km2');
+
+                addKolom(tr, land.capital);
+                
+                addPlaatje(tr, land.flags.svg, land.flags.alt);
+                addPlaatje(tr, land.coatOfArms.svg);
+
+                table.appendChild(tr);
+            }
+
+            document.getElementById('output').appendChild(table);
+        }
+
+        function addKolom(tr, text)
+        {
+            var td = document.createElement('td');
+            td.innerHTML = text;
+            tr.appendChild(td);
+        }
+
+        function addPlaatje(tr, url, alt)
+        {
+            var img = document.createElement('img');
+            img.src = url;
+            img.width = 100;
+
+            // Deze if checkt eerst of de alt-tekst bestaat en alleen dan wordt de tekst als title gebruikt
+            // Voor coatOfArms is de alt-tekst undefined
+            if (alt) 
+                img.title = alt;
+
+            var td = document.createElement('td');
+            td.appendChild(img);
+            tr.appendChild(td);
+        }
+
+        function zoekenEuropa()
+        {
+            // Filteren met een arrow-function
+            //var result = alleLanden.filter(land => land.population > 20000000 && land.region == 'Europe');
+            //var result = alleLanden.filter(land => land.region == 'Asia' || land.region == 'Europe');
+
+            var result = alleLanden.filter(land => land.region == 'Europe');
+            
+            toonLanden(result);
+        }
+
+        function zoekenGroteLanden()
+        {
+            // Filteren met een arrow-function
+            //var result = alleLanden.filter(land => land.population > 20000000 && land.region == 'Europe');
+            //var result = alleLanden.filter(land => land.region == 'Asia' || land.region == 'Europe');
+
+            var result = alleLanden.filter(land => land.population > 100_000_000);
+            
+            toonLanden(result);
+        }
+
+        function alle250Landen()
+        {
+            toonLanden(alleLanden);
+        }
+
+        function zoekOpNaam()
+        {
+            var zoektekst = document.getElementById('zoekVeld').value;
+            var result = alleLanden.filter(land => land.name.common.toLowerCase().includes(zoektekst.toLowerCase()));
+            toonLanden(result);
+        }
+
+        function sorteerPopulation()
+        {
+            // Gebruik bij sorteren een arrow function om aan te geven hoe twee landen met elkaar vergeleken moeten worden
+            // Compare function
+
+            if (sortAsc) 
+                alleLanden.sort((a,b) => a.density - b.density);
+            else
+                alleLanden.sort((a,b) => b.density - a.density);
+
+            // Het uitroepteken is de not-operator
+            sortAsc = !sortAsc;
+            
+            toonLanden(alleLanden);
+        }
+
+        function sorteerOpNaam()
+        {
+            // Sorteren op tekst / strings doe je met de functie localeCompare
+
+            if (sortAsc)
+                alleLanden.sort((a,b) => a.name.common.localeCompare(b.name.common));
+            else
+                alleLanden.sort((a,b) => b.name.common.localeCompare(a.name.common));
+
+            sortAsc = !sortAsc;
+
+            toonLanden(alleLanden);
+        }
+
+        function kiesLand()
+        {
+            var index = Math.random() * alleLanden.length;
+            index = Math.floor(index);
+            var land = alleLanden[index];
+            document.getElementById('vakantieland').src = land.flags.svg;
+            document.getElementById('landnaam').innerHTML = land.name.common;
+        }
+
+    </script>
+
+</head>
+<body onload="getLanden()">
+
+    
+    
+    <h1 id="aantal">Er zijn 0 landen</h1>
+
+    <button onclick="zoekenEuropa()">Europa</button>
+
+    <button onclick="zoekenGroteLanden()">Meer dan 100 miljoen</button>
+
+    <button onclick="alle250Landen()">Alle 250 landen</button>
+
+    <input id="zoekVeld" onkeyup="zoekOpNaam()" />
+
+    <button onclick="sorteerPopulation()">Sorteer op Inwoners</button>
+    
+    <button onclick="sorteerOpNaam()">Sorteer op Naam</button>
+
+    <br />
+    <br />  
+
+    <p>
+        Waarheen op vakantie? 
+        <button onclick="kiesLand()">Random land</button>
+        <img id="vakantieland" height="20" />
+        <span id="landnaam" />
+    </p>
+
+    <div id="output"></div>
+
+</body>
+</html>

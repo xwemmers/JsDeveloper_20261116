@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Document</title>
+    <style>
+      body {
+        font-family: Arial, Helvetica, sans-serif;
+      }
+
+      canvas {
+        background-color: green;
+      }
+    </style>
+
+    <script>
+      let bal1 = {
+        kleur: "white",
+        x: 50,
+        y: 25,
+        speedX: 1,
+        speedY: 0.5,
+      };
+
+      let bal2 = {
+        kleur: "yellow",
+        x: 250,
+        y: 60,
+        speedX: -1,
+        speedY: 1.5,
+      };
+
+      let bal3 = {
+        kleur: "red",
+        x: 80,
+        y: 130,
+        speedX: 0.75,
+        speedY: -1.2,
+      };
+
+      const radius = 10;
+      let list = [bal1, bal2, bal3];
+
+      function handleBallCollision(ballA, ballB) {
+        const dx = ballB.x - ballA.x;
+        const dy = ballB.y - ballA.y;
+        const distance = Math.hypot(dx, dy);
+        const minDistance = radius * 2;
+
+        if (!distance || distance >= minDistance) return;
+
+        const nx = dx / distance;
+        const ny = dy / distance;
+
+        // Keep balls from sticking together by separating the overlap
+        const overlap = (minDistance - distance) / 2;
+        ballA.x -= nx * overlap;
+        ballA.y -= ny * overlap;
+        ballB.x += nx * overlap;
+        ballB.y += ny * overlap;
+
+        const relVelX = ballB.speedX - ballA.speedX;
+        const relVelY = ballB.speedY - ballA.speedY;
+        const speedAlongNormal = relVelX * nx + relVelY * ny;
+
+        if (speedAlongNormal > 0) return;
+
+        ballA.speedX += speedAlongNormal * nx;
+        ballA.speedY += speedAlongNormal * ny;
+        ballB.speedX -= speedAlongNormal * nx;
+        ballB.speedY -= speedAlongNormal * ny;
+      }
+
+      function drawCanvas() {
+        let c = document.getElementById("mijnCanvas");
+        let ctx = c.getContext("2d");
+
+        ctx.clearRect(0, 0, 300, 150);
+
+        for (let b of list) {
+          ctx.beginPath();
+          ctx.arc(b.x, b.y, radius, 0, 2 * Math.PI);
+          ctx.fillStyle = b.kleur;
+          ctx.fill();
+
+          b.x += b.speedX;
+          b.y += b.speedY;
+
+          if (b.y > 140 || b.y < 10) b.speedY *= -1;
+        //   if (b.y < 0) b.speedY *= -1;
+
+          if (b.x > 290 || b.x < 10) b.speedX *= -1;
+        //   if (b.x < 10) b.speedX *= -1;
+        }
+
+        for (let i = 0; i < list.length; i++) {
+          for (let j = i + 1; j < list.length; j++) {
+            handleBallCollision(list[i], list[j]);
+          }
+        }
+      }
+    </script>
+  </head>
+
+  <body onload="setInterval(drawCanvas, 10)">
+    <h1>Biljart Tafel</h1>
+    <canvas id="mijnCanvas"></canvas>
+  </body>
+</html>
